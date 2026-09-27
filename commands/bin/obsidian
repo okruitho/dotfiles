@@ -1,0 +1,7 @@
+#!/bin/bash
+export PATH="$PATH:/mnt/c/Users/Alpha_1337/AppData/Local/Programs/Obsidian"
+
+args=("$@")
+[[ ${#args[@]} -eq 0 ]] && args=("--help")
+
+obsidian.exe "${args[@]}" 2>&1 | tr -d '\r'

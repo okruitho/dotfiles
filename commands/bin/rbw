@@ -1,0 +1,9 @@
+#!/bin/bash
+
+real_rbw=$(whereis rbw | awk '{print $NF}')
+
+if [ "$#" -eq 0 ]; then
+    exec rbw-interactive
+else
+    exec "$real_rbw" "$@"
+fi

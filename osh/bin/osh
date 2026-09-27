@@ -4,20 +4,19 @@ set -euo pipefail
 DOTFILES_DIR="$HOME/dotfiles"
 
 if [ -d "~/.osh" ]; then
-	. ~/.osh/package_manager.sh
-	. ~/.osh/stow.sh
-	. ~/.osh/install.sh
-	. ~/.osh/update.sh
+  . ~/.osh/package_manager.sh
+  . ~/.osh/stow.sh
+  . ~/.osh/install.sh
+  . ~/.osh/update.sh
 else
-	. $DOTFILES_DIR/osh/.osh/package_manager.sh
-	. $DOTFILES_DIR/osh/.osh/stow.sh
-	. $DOTFILES_DIR/osh/.osh/install.sh
-	. $DOTFILES_DIR/osh/.osh/update.sh
+  . $DOTFILES_DIR/osh/.osh/package_manager.sh
+  . $DOTFILES_DIR/osh/.osh/stow.sh
+  . $DOTFILES_DIR/osh/.osh/install.sh
+  . $DOTFILES_DIR/osh/.osh/update.sh
 fi
 
-
 show_help() {
-	cat <<EOF
+  cat <<EOF
 osh - Oh my shell dotfiles manager
 
 Usage: osh <command>
@@ -38,49 +37,49 @@ EOF
 }
 
 check_updates() {
-	cd "$DOTFILES_DIR"
+  cd "$DOTFILES_DIR"
 
-	# Fetch latest changes without merging
-	git fetch origin main >/dev/null 2>&1
+  # Fetch latest changes without merging
+  git fetch origin main >/dev/null 2>&1
 
-	# Check if local is behind remote
-	LOCAL=$(git rev-parse HEAD)
-	REMOTE=$(git rev-parse origin/main)
+  # Check if local is behind remote
+  LOCAL=$(git rev-parse HEAD)
+  REMOTE=$(git rev-parse origin/main)
 
-	if [ "$LOCAL" != "$REMOTE" ]; then
-		exit 0 # Updates available
-	else
-		exit 1 # No updates
-	fi
+  if [ "$LOCAL" != "$REMOTE" ]; then
+    exit 0 # Updates available
+  else
+    exit 1 # No updates
+  fi
 }
 
 case "${1:-}" in
 add)
-	add $@
-	;;
+  add $@
+  ;;
 update)
-	update_dotfiles
-	;;
+  update_dotfiles
+  ;;
 install)
-	install_packages
-	;;
+  install_packages
+  ;;
 stow)
-	stow_folders
-	;;
+  stow_folders
+  ;;
 check-updates)
-	check_updates
-	;;
+  check_updates
+  ;;
 help | --help | -h)
-	show_help
-	;;
+  show_help
+  ;;
 "")
-	show_help
-	exit 1
-	;;
+  show_help
+  exit 1
+  ;;
 *)
-	echo "Error: Unknown command '$1'"
-	echo ""
-	show_help
-	exit 1
-	;;
+  echo "Error: Unknown command '$1'"
+  echo ""
+  show_help
+  exit 1
+  ;;
 esac

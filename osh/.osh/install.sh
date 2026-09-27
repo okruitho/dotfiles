@@ -1,6 +1,20 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
+install_cargo() {
+    cd $DOTFILES_DIR
+
+    while read tool; do
+        echo "🐬 Installing $tool"
+        local result=$(cargo install $tool)
+        local exit_code=$?
+
+        if [ $exit_code -ne 0 ]; then
+            echo "❌ Error installing cargo tool $tool: $result"
+        fi
+    done <Cargofile
+}
+
 install_packages() {
     cd "$DOTFILES_DIR"
 
@@ -8,6 +22,10 @@ install_packages() {
 
     set +e
 
+    install_cargo
+
+    set +e
+    echo "🐬 Installing $(cat Brewfile)"
     local brew_result=$(brew bundle)
     local brew_exit_code=$?
 
@@ -18,6 +36,7 @@ install_packages() {
     set +e
 
     for tool in $uv_tools; do
+        echo "🐬 Installing $tool"
         local uv_result=$(uv tool install -q $tool)
         local uv_exit_code=$?
 
