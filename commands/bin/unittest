@@ -1,0 +1,26 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+# Run the tests of the build produced by `build`.
+# Usage: unittest [extra ctest args, e.g. -R pattern]
+#
+# In a duckdb-rs* repo, run the duckdb-neo tests instead.
+# Usage: unittest [test_name] [extra test harness args]
+# Override the enabled features with FEATURES=a,b (empty for none).
+
+REPO_ROOT=$(git rev-parse --show-toplevel 2>/dev/null || true)
+
+if [[ "$(basename "${REPO_ROOT:-}")" == duckdb-rs* ]]; then
+    FEATURES=${FEATURES-chrono,r2d2,uuid,rust_decimal}
+    cd "$REPO_ROOT"
+    exec cargo test -p duckdb-neo --features "$FEATURES" -- "$@" --nocapture
+fi
+
+BUILD_DIR=${BUILD_DIR:-build-reldebug}
+
+if [[ ! -f "$BUILD_DIR/CMakeCache.txt" ]]; then
+    echo "No build found in $BUILD_DIR, run \`build\` first" >&2
+    exit 1
+fi
+
+$BUILD_DIR/test/unittest $@

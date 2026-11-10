@@ -1,0 +1,24 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+# Configure (RelWithDebInfo) and build the CMake project in the current directory.
+# Usage: build [extra `cmake --build` args, e.g. --target foo]
+
+BUILD_DIR=${BUILD_DIR:-build-reldebug}
+
+ARGS=(-S . -B "$BUILD_DIR" -DCMAKE_BUILD_TYPE=RelWithDebInfo -DCMAKE_EXPORT_COMPILE_COMMANDS=ON -DCMAKE_COLOR_DIAGNOSTICS=ON)
+
+# Ninja strips ANSI codes from compiler output unless stdout is a TTY or this is set
+export CLICOLOR_FORCE=${CLICOLOR_FORCE:-1}
+
+# The generator can only be picked on a fresh build dir
+if [[ ! -f "$BUILD_DIR/CMakeCache.txt" ]] && command -v ninja >/dev/null; then
+    ARGS+=(-G Ninja)
+fi
+
+if command -v ccache >/dev/null; then
+    ARGS+=(-DCMAKE_C_COMPILER_LAUNCHER=ccache -DCMAKE_CXX_COMPILER_LAUNCHER=ccache)
+fi
+
+cmake "${ARGS[@]}"
+cmake --build "$BUILD_DIR" "$@"

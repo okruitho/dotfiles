@@ -1,0 +1,14 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+# Run the duckdb shell of the build produced by `build`.
+# Usage: d [duckdb args]
+
+BUILD_DIR=${BUILD_DIR:-build-reldebug}
+
+if [[ ! -x "$BUILD_DIR/duckdb" ]]; then
+    echo "No duckdb binary found in $BUILD_DIR, run \`build\` first" >&2
+    exit 1
+fi
+
+exec "$BUILD_DIR/duckdb" "$@"

@@ -1,0 +1,9 @@
+{
+  "tui.altScreen.previousPrompt": ["alt+up", "ctrl+shift+up", "ctrl+up"],
+  "tui.altScreen.nextPrompt": ["alt+down", "ctrl+shift+down", "ctrl+down"],
+  "app.message.dequeue": "alt+q",
+  "app.models.reorderUp": "alt+shift+up",
+  "app.models.reorderDown": "alt+shift+down",
+  "app.model.cycleForward": [],
+  "app.model.cycleBackward": []
+}

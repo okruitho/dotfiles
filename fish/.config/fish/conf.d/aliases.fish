@@ -18,7 +18,6 @@ alias l="ls"
 alias calc="qalc"
 
 # Docker aliases
-alias d="docker"
 alias dc="docker compose"
 alias dce="docker compose exec"
 alias dcu="docker compose up --build -d"
@@ -38,3 +37,4 @@ alias ls="eza --group-directories-first --icons=never --git --smart-group"
 
 alias wcd="bass source wcd"
 alias bw="rbw"
+alias e="$EDITOR"

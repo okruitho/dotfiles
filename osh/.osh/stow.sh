@@ -10,6 +10,11 @@ stow_folders() {
         osh
     )
 
+    # VS Code's user dir lives under ~/Library only on macOS
+    if [[ "$(uname)" == "Darwin" ]]; then
+        apps+=(vscode)
+    fi
+
     for app in ${apps[@]}; do
         echo "🔗 Stowing ${app}..."
 

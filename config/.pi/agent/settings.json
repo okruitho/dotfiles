@@ -1,0 +1,21 @@
+{
+  "defaultProvider": "amazon-bedrock",
+  "defaultModel": "global.openai.gpt-6-astra",
+  "lastChangelogVersion": "1.1.0",
+  "hideThinkingBlock": false,
+  "packages": [
+    "npm:pi-subagents",
+    "npm:pi-web-access",
+    "npm:@juicesharp/rpiv-ask-user-question"
+  ],
+  "theme": "posh",
+  "showHardwareCursor": true,
+  "defaultThinkingLevel": "high",
+  "steeringMode": "all",
+  "followUpMode": "all",
+  "subagents": {
+    "defaultSubagentOnlyExtensions": [
+      "/Users/okruitho/.pi/agent/extensions/bedrock-ultrafast.ts"
+    ]
+  }
+}

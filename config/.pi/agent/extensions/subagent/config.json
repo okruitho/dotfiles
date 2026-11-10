@@ -1,0 +1,10 @@
+{
+  "completionBatch": {
+    "enabled": true,
+    "debounceMs": 2000,
+    "maxWaitMs": 5000,
+    "stragglerDebounceMs": 1000,
+    "stragglerMaxWaitMs": 5000,
+    "stragglerWindowMs": 10000
+  }
+}

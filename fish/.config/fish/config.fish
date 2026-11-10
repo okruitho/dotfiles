@@ -25,18 +25,24 @@ function _eval_if_exists
 end
 
 _add_to_path_if_exists /usr/local/go/bin
-_add_to_path_if_exists "/home/"(whoami)"/go/bin"
-_add_to_path_if_exists "/home/"(whoami)"/.local/bin"
-_add_to_path_if_exists "/home/"(whoami)"/bin"
+_add_to_path_if_exists "$HOME/go/bin"
+# Prepend so uv-managed python wins over system/Homebrew python
+test -d "$HOME/.local/bin"; and set -gx PATH "$HOME/.local/bin" $PATH
+_add_to_path_if_exists "$HOME/bin"
+_add_to_path_if_exists "$HOME/.toolbox/bin"
+_add_to_path_if_exists "$HOME/.cargo/bin"
+_add_to_path_if_exists "/Users/okruitho/emsdk"
+_add_to_path_if_exists "/Users/okruitho/emsdk/upstream/emscripten"
+_add_to_path_if_exists "/opt/podman/bin/"
 
 # _source_if_exists ~/.env
 
 # fnm
-if _add_to_path_if_exists "/home/"(whoami)"/.local/share/fnm"
+if _add_to_path_if_exists "$HOME/.local/share/fnm"
     eval (fnm env)
 end
 
-source "$HOME/.cargo/env.fish"
+_source_if_exists "$HOME/.cargo/env.fish"
 
 # Add laravel bins
 if _add_to_path_if_exists "/home/alpha/.config/herd-lite/bin"
@@ -88,6 +94,13 @@ function fish_user_key_bindings
     bind \cr 'commandline -r -- $history[1]'
 end
 
+if type -q ccache
+    # macOS defaults to ~/Library/Preferences; use the stowed config everywhere
+    set -gx CCACHE_CONFIGPATH "$HOME/.config/ccache/ccache.conf"
+    set -gx CMAKE_C_COMPILER_LAUNCHER ccache
+    set -gx CMAKE_CXX_COMPILER_LAUNCHER ccache
+end
+
 export EDITOR="nvim"
 # The following snippet is meant to be used like this in your fish config:
 #
@@ -97,7 +110,7 @@ export EDITOR="nvim"
 #     # set ZELLIJ_AUTO_EXIT true
 #     eval (zellij setup --generate-auto-start fish | string collect)
 # end
-if not set -q ZELLIJ
+if status is-interactive; and not set -q ZELLIJ
     if test "$ZELLIJ_AUTO_ATTACH" = true
         zellij attach -c
     else
@@ -109,4 +122,13 @@ if not set -q ZELLIJ
     end
 end
 
+export SCCACHE_BASEDIRS=$HOME
 alias e="$EDITOR"
+
+set CARGO_FEATURE_chrono
+set CARGO_FEATURE_r2d2
+set CARGO_FEATURE_uuid
+set CARGO_FEATURE_rust_decimal
+
+# Added by AIM CLI
+set -gx PATH "$HOME/.aim/mcp-servers" $PATH

@@ -1,0 +1,19 @@
+{
+  "claudeCode.disableLoginPrompt": true,
+  "claudeCode.claudeProcessWrapper": "/Users/okruitho/.toolbox/bin/claude-wrapper",
+  "editor.minimap.enabled": false,
+  "editor.formatOnSave": true,
+  "github.copilot.nextEditSuggestions.enabled": false,
+  "rust-analyzer.cargo.features": [],
+  "rust-analyzer.check.features": null,
+  "search.quickOpen.includeSymbols": true,
+  "workbench.quickOpen.preserveInput": true,
+  "workbench.secondarySideBar.defaultVisibility": "hidden",
+  "workbench.editorAssociations": {
+    "*.copilotmd": "vscode.markdown.preview.editor",
+    "*.md": "vscode.markdown.editor"
+  },
+  "foldOnOpen.targets": [
+    "AllBlockComments"
+  ]
+}

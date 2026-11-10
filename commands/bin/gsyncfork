@@ -1,0 +1,40 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+# Sync every branch of a GitHub fork with the same-named branch in its parent.
+# Usage: gsyncfork [OWNER/REPO]   (defaults to the repo in the current directory)
+
+REPO=${1:-$(gh repo view --json nameWithOwner --jq .nameWithOwner)}
+PARENT=$(gh repo view "$REPO" --json parent --jq '.parent | select(.) | "\(.owner.login)/\(.name)"')
+
+if [[ -z "$PARENT" ]]; then
+    echo "$REPO is not a fork" >&2
+    exit 1
+fi
+
+UPSTREAM_BRANCHES=$(gh api "repos/$PARENT/branches" --paginate --jq '.[].name')
+
+SYNCED=()
+SKIPPED=()
+FAILED=()
+
+while read -r BRANCH; do
+    if ! grep -Fxq "$BRANCH" <<< "$UPSTREAM_BRANCHES"; then
+        SKIPPED+=("$BRANCH")
+        continue
+    fi
+
+    echo "==> $BRANCH"
+    if gh repo sync "$REPO" --branch "$BRANCH"; then
+        SYNCED+=("$BRANCH")
+    else
+        FAILED+=("$BRANCH")
+    fi
+done < <(gh api "repos/$REPO/branches" --paginate --jq '.[].name')
+
+echo
+echo "Synced  (${#SYNCED[@]}): ${SYNCED[*]:-}"
+echo "Skipped (${#SKIPPED[@]}, not in $PARENT): ${SKIPPED[*]:-}"
+echo "Failed  (${#FAILED[@]}): ${FAILED[*]:-}"
+
+[[ ${#FAILED[@]} -eq 0 ]]
