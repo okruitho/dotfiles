@@ -1,4 +1,5 @@
 {
+  "remote.SSH.useLocalServer": false,
   "claudeCode.disableLoginPrompt": true,
   "claudeCode.claudeProcessWrapper": "/Users/okruitho/.toolbox/bin/claude-wrapper",
   "editor.minimap.enabled": false,
@@ -15,5 +16,14 @@
   },
   "foldOnOpen.targets": [
     "AllBlockComments"
-  ]
+  ],
+  "remote.SSH.remotePlatform": {
+    "52.49.140.142": "linux"
+  },
+  "explorer.confirmDelete": false,
+  "workbench.activityBar.location": "top",
+  "workbench.sideBar.location": "right",
+  "claudeCode.preferredLocation": "panel",
+  "diffEditor.renderSideBySide": true,
+  "diffEditor.useInlineViewWhenSpaceIsLimited": true
 }

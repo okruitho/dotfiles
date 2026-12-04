@@ -1,2 +1,3 @@
 --locked zellij
 --git https://github.com/Alpha1337k/rbw-interactive
+--locked --git https://github.com/mozilla/sccache.git --rev ceedf48597a4e3c2e6a7d2d93cb1be90ba80bcdf sccache

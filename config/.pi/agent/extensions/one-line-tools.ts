@@ -12,6 +12,7 @@ import {
 } from "@earendil-works/pi-coding-agent";
 import { truncateToWidth } from "@earendil-works/pi-tui";
 import { homedir } from "os";
+import { interruptOnSteer } from "./lib/steer-interrupt.ts";
 
 type Theme = any;
 type Result = { content: any[]; details?: any };
@@ -105,7 +106,7 @@ export default function (pi: ExtensionAPI) {
 	const title = (theme: Theme, name: string) => theme.fg("toolTitle", theme.bold(name));
 
 	pi.registerTool({
-		...createBashToolDefinition(cwd),
+		...interruptOnSteer(pi, createBashToolDefinition(cwd)),
 		renderShell: "self",
 		renderCall(args, theme, context) {
 			const command = (args.command || "...").replace(/\s*\n\s*/g, " ⏎ ");

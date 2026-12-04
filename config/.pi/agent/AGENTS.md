@@ -106,8 +106,9 @@ When I say to store, park, save, or note something for later, track it with `bea
 
 - Pi runs on the `amazon-bedrock` provider with AWS profile `ducklabs-bedrock` (region `us-west-2`). The default model is `us.anthropic.claude-opus-5-5`.
 - **Ultrafast** is a Bedrock service tier, not a separate model. It is ~3-4x faster and costs 6x Standard. Price does not matter; use it freely.
-  - Only **GPT-6.1 Sol** and **GPT-6 Astra** support it: `amazon-bedrock/us.openai.gpt-6.1-sol`, `amazon-bedrock/us.openai.gpt-6-astra` (or the `global.` variants). GPT-6 Sol/Luna and Claude do not.
-  - `~/.pi/agent/extensions/bedrock-ultrafast.ts` requests it automatically for those models and prices those calls at 6x. Nothing needs to be configured per request.
+  - Only **GPT-6.1 Sol**, **GPT-6 Astra** and **GPT-6.2 Astra** support it: `amazon-bedrock/us.openai.gpt-6.1-sol`, `amazon-bedrock/us.openai.gpt-6-astra`, `amazon-bedrock/us.openai.gpt-6.2-astra` (or the `global.` variants). GPT-6.2 Sol (Bedrock returns InternalServerException for Ultrafast), GPT-6 Sol/Luna and Claude do not.
+  - GPT-6.2 Astra/Sol are defined in `~/.pi/agent/models.json` until pi's catalog includes them.
+  - `~/.pi/agent/extensions/bedrock-ultrafast.ts` requests it automatically for those models and prices those calls at 6x (3x for GPT-6.2 Astra until 2027-03-01). Nothing needs to be configured per request.
   - It sends `additionalModelRequestFields.service_tier = "ultrafast"`. Converse's own `serviceTier` field rejects `ultrafast`, and InvokeModel (Chat Completions format) does too.
   - Toggle with `/ultrafast [on|off|status]` (default on). `PI_BEDROCK_ULTRAFAST=0` starts a session with it off. The footer shows `⚡ ultrafast` when active.
 - **Subagents**: the extension loads in children via `subagents.defaultSubagentOnlyExtensions` in `~/.pi/agent/settings.json` (foreground children do not load ambient extensions otherwise).
@@ -135,6 +136,7 @@ When I say to store, park, save, or note something for later, track it with `bea
 - Never run destructive git commands (`reset --hard`, `clean -fd`, `checkout -- .`, force push) without explicit approval.
 - When asked to commit: use short imperative commit messages that describe the change, not the process.
 - Keep diffs minimal and focused on the task. Do not reformat or refactor unrelated code.
+- When updating an earlier comparison table (e.g. after improving one side), show the full comparison: all original columns/rows plus the new results, not just the part that changed. Example: after a Rust vs C++ table and "now improve Rust", show Rust (new), Rust (old), and C++ side by side.
 
 ## Benchmarks
 

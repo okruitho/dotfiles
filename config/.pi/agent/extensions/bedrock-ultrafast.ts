@@ -1,9 +1,10 @@
 /**
- * Ultrafast service tier for Bedrock GPT-6.1 Sol and GPT-6 Astra, with a /ultrafast toggle.
+ * Ultrafast service tier for Bedrock GPT-6.1 Sol, GPT-6 Astra and GPT-6.2 Astra, with a /ultrafast toggle.
+ * GPT-6.2 Sol is left out: Bedrock fails its Ultrafast requests with InternalServerException.
  *
  * Converse rejects "ultrafast" in its own serviceTier field, so it goes through to the model via
  * additionalModelRequestFields. Pi prices calls from catalog (Standard) rates, so Ultrafast
- * messages are re-priced at 6x.
+ * messages are re-priced at 6x, or 3x for GPT-6.2 Astra until its promotion ends on 2027-03-01 (Pacific).
  *
  * State lives in PI_BEDROCK_ULTRAFAST (default on; "0"/"off"/"false" disables) because subagents
  * share it: foreground children run in this process and background children inherit the env.
@@ -14,19 +15,22 @@ import { calculateCost, type Model } from "@earendil-works/pi-ai";
 import type { ExtensionAPI, ExtensionContext } from "@earendil-works/pi-coding-agent";
 
 const ENV = "PI_BEDROCK_ULTRAFAST";
-const PRICE_MULTIPLIER = 6;
-const ULTRAFAST_MODELS = /(^|\.)openai\.(gpt-6\.1-sol|gpt-6-astra)$/;
+const ULTRAFAST_MODELS = /(^|\.)openai\.(gpt-6\.1-sol|gpt-6-astra|gpt-6\.2-astra)$/;
+const PROMO_MODELS = /(^|\.)openai\.gpt-6\.2-astra$/;
+const PROMO_END = Date.parse("2027-03-01T08:00:00Z");
+
+const priceMultiplier = (modelId: string, at: number) => (PROMO_MODELS.test(modelId) && at < PROMO_END ? 3 : 6);
 
 const isEnabled = () => !/^(0|off|false|no)$/i.test(process.env[ENV]?.trim() ?? "");
 const supports = (provider: string | undefined, modelId: string | undefined) =>
 	provider === "amazon-bedrock" && !!modelId && ULTRAFAST_MODELS.test(modelId);
 
-function scaledRates(model: Model<any>): Model<any> {
+function scaledRates(model: Model<any>, multiplier: number): Model<any> {
 	const scale = (r: { input: number; output: number; cacheRead: number; cacheWrite: number }) => ({
-		input: r.input * PRICE_MULTIPLIER,
-		output: r.output * PRICE_MULTIPLIER,
-		cacheRead: r.cacheRead * PRICE_MULTIPLIER,
-		cacheWrite: r.cacheWrite * PRICE_MULTIPLIER,
+		input: r.input * multiplier,
+		output: r.output * multiplier,
+		cacheRead: r.cacheRead * multiplier,
+		cacheWrite: r.cacheWrite * multiplier,
 	});
 	return {
 		...model,
@@ -66,7 +70,8 @@ export default function (pi: ExtensionAPI) {
 		if (!model?.cost) return;
 		// Recomputed from tokens rather than scaling the existing cost, so a second load stays correct.
 		const usage = { ...message.usage, cost: { ...message.usage.cost } };
-		calculateCost(scaledRates(model), usage);
+		const at = typeof message.timestamp === "number" ? message.timestamp : Date.now();
+		calculateCost(scaledRates(model, priceMultiplier(message.model, at)), usage);
 		return { message: { ...message, usage } };
 	});
 
@@ -74,7 +79,7 @@ export default function (pi: ExtensionAPI) {
 	pi.on("model_select", (event, ctx) => updateStatus(ctx, event.model));
 
 	pi.registerCommand("ultrafast", {
-		description: "Toggle the Bedrock Ultrafast tier (GPT-6.1 Sol, GPT-6 Astra) for this session and its subagents",
+		description: "Toggle the Bedrock Ultrafast tier (GPT-6.1 Sol, GPT-6 Astra, GPT-6.2 Astra) for this session and its subagents",
 		getArgumentCompletions: (prefix) =>
 			["on", "off", "status"].filter((v) => v.startsWith(prefix.trim())).map((value) => ({ value, label: value })),
 		handler: async (args, ctx) => {

@@ -122,13 +122,23 @@ if status is-interactive; and not set -q ZELLIJ
     end
 end
 
-export SCCACHE_BASEDIRS=$HOME
+if type -q sccache
+    set -gx RUSTC_WRAPPER (command -s sccache)
+    set -gx SCCACHE_BASEDIRS "$HOME:/fsx/$USER"
+    # Incremental rustc compilations cannot be cached by sccache.
+    set -gx CARGO_INCREMENTAL 0
+end
 alias e="$EDITOR"
 
 set CARGO_FEATURE_chrono
 set CARGO_FEATURE_r2d2
 set CARGO_FEATURE_uuid
 set CARGO_FEATURE_rust_decimal
+
+function set_duckdb_target 
+    set -gx DUCKDB_LIB_DIR $argv[1]/build/reldebug/src/
+    set -gx DUCKDB_INCLUDE_DIR $argv[1]/src/include
+end
 
 # Added by AIM CLI
 set -gx PATH "$HOME/.aim/mcp-servers" $PATH
